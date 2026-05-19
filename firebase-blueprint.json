@@ -1,0 +1,155 @@
+{
+  "entities": {
+    "Salon": {
+      "title": "Salon",
+      "description": "A beauty salon unit.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "address": { "type": "string" },
+        "ownerEmail": { "type": "string" },
+        "plan": { "type": "string", "enum": ["free", "pro", "enterprise"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "ownerEmail"]
+    },
+    "Professional": {
+      "title": "Professional",
+      "description": "A staff member of the salon.",
+      "type": "object",
+      "properties": {
+        "salonId": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "specialty": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "staff"] },
+        "photoURL": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["salonId", "name", "email", "role"]
+    },
+    "Client": {
+      "title": "Client",
+      "description": "A customer of the beauty salon.",
+      "type": "object",
+      "properties": {
+        "salonId": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "visits": { "type": "integer" },
+        "spent": { "type": "number" },
+        "tag": { "type": "string", "enum": ["VIP", "Frequente", "Nova"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["salonId", "name", "phone"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "A scheduled service.",
+      "type": "object",
+      "properties": {
+        "salonId": { "type": "string" },
+        "client": { "type": "string" },
+        "clientId": { "type": "string" },
+        "service": { "type": "string" },
+        "serviceId": { "type": "string" },
+        "professional": { "type": "string" },
+        "professionalId": { "type": "string" },
+        "time": { "type": "string" },
+        "date": { "type": "string" },
+        "price": { "type": "number" },
+        "status": { "type": "string", "enum": ["confirmed", "pending", "cancelled", "finished"] },
+        "photoURL": { "type": "string" },
+        "productsUsed": { 
+          "type": "array", 
+          "items": { 
+            "type": "object",
+            "properties": {
+              "productId": { "type": "string" },
+              "quantity": { "type": "integer" }
+            }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["salonId", "client", "service", "time", "date", "price"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Type of treatment offered.",
+      "type": "object",
+      "properties": {
+        "salonId": { "type": "string" },
+        "name": { "type": "string" },
+        "price": { "type": "number" },
+        "duration": { "type": "integer" },
+        "defaultProducts": { 
+          "type": "array", 
+          "items": { 
+            "type": "object",
+            "properties": {
+              "productId": { "type": "string" },
+              "quantity": { "type": "integer" }
+            }
+          }
+        }
+      },
+      "required": ["salonId", "name", "price"]
+    },
+    "InventoryItem": {
+      "title": "Inventory Item",
+      "description": "A product.",
+      "type": "object",
+      "properties": {
+        "salonId": { "type": "string" },
+        "name": { "type": "string" },
+        "stock": { "type": "integer" },
+        "min": { "type": "integer" },
+        "price": { "type": "number" },
+        "category": { "type": "string" }
+      },
+      "required": ["salonId", "name", "stock"]
+    },
+    "Invite": {
+      "title": "Invite",
+      "description": "A professional invitation.",
+      "type": "object",
+      "properties": {
+        "salonId": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "staff"] },
+        "status": { "type": "string", "enum": ["pending", "accepted"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["salonId", "email", "role", "status"]
+    },
+    "SalonCombo": {
+      "title": "Salon Combo",
+      "description": "A package of multiple services bundled together at a specific price.",
+      "type": "object",
+      "properties": {
+        "salonId": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "price": { "type": "number", "description": "The bundled price." },
+        "serviceIds": { "type": "array", "items": { "type": "string" }, "description": "List of service IDs included." },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["salonId", "name", "price", "serviceIds"]
+    }
+  },
+  "firestore": {
+    "salons": { "schema": "Salon", "description": "Business units." },
+    "professionals": { "schema": "Professional", "description": "Salon staff." },
+    "clients": { "schema": "Client", "description": "Customers." },
+    "appointments": { "schema": "Appointment", "description": "Schedules." },
+    "services": { "schema": "Service", "description": "Menu of services." },
+    "combos": { "schema": "SalonCombo", "description": "Combos/packages of services." },
+    "inventory": { "schema": "InventoryItem", "description": "Stock." },
+    "invites": { "schema": "Invite", "description": "Professional invitations." }
+  }
+}

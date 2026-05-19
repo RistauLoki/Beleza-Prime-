@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() { return request.auth != null; }
+    function isAdmin() { return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function getProf() { return get(/databases/$(database)/documents/professionals/$(request.auth.uid)).data; }
+    function isAuthorized(salonId) { return isSignedIn() && getProf().salonId == salonId; }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    match /test/connection {
+      allow read: if true;
+    }
+
+    match /salons/{salonId} {
+      allow read: if isAuthorized(salonId);
+      allow write: if isAdmin();
+    }
+
+    match /professionals/{profId} {
+      allow read: if isAuthorized(resource.data.salonId);
+      allow write: if isAdmin() || (isAuthorized(request.resource.data.salonId) && request.auth.uid == profId);
+    }
+
+    match /services/{serviceId} {
+      allow read: if isAuthorized(resource.data.salonId);
+      allow write: if isAdmin() || isAuthorized(request.resource.data.salonId);
+    }
+
+    match /combos/{comboId} {
+      allow read: if isAuthorized(resource.data.salonId);
+      allow write: if isAdmin() || isAuthorized(request.resource.data.salonId);
+    }
+
+    match /clients/{clientId} {
+      allow read: if isAuthorized(resource.data.salonId);
+      allow write: if isAuthorized(request.resource.data.salonId);
+    }
+
+    match /appointments/{appointmentId} {
+      allow read: if isAuthorized(resource.data.salonId);
+      allow create: if request.resource.data.salonId != null;
+      allow write: if isAuthorized(request.resource.data.salonId);
+    }
+
+    match /inventory/{itemId} {
+      allow read: if isAuthorized(resource.data.salonId);
+      allow write: if isAuthorized(request.resource.data.salonId);
+    }
+
+    match /invites/{inviteId} {
+      allow read: if isSignedIn() && resource.data.email == request.auth.token.email;
+      allow create: if isAdmin() || isAuthorized(request.resource.data.salonId);
+      allow update: if isSignedIn() && resource.data.email == request.auth.token.email;
+    }
+  }
+}
